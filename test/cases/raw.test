@@ -1,4 +1,3 @@
-
 Raw block-level content:
 
 ````
@@ -18,4 +17,20 @@ Attributes attached to raw content will just be ignored:
 ```
 .
 <table>
+````
+
+Non-HTML raw blocks
+
+````
+Before
+
+``` =wibble
+Inside
+```
+
+After
+.
+<p>Before</p>
+
+<p>After</p>
 ````

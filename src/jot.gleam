@@ -45,7 +45,7 @@ pub type Container {
     language: Option(String),
     content: String,
   )
-  RawBlock(content: String)
+  RawBlock(format: String, content: String)
   BulletList(
     layout: ListLayout,
     style: BulletStyle,
@@ -782,7 +782,8 @@ fn parse_codeblock(
   let #(content, in) =
     parse_codeblock_content(in, delim, count, indentation, "", splitters)
   case language {
-    Some("=html") -> Some(#(RawBlock(string.trim_end(content)), in))
+    Some("=" <> format) ->
+      Some(#(RawBlock(format:, content: string.trim_end(content)), in))
     _ -> Some(#(Codeblock(attrs, language, content), in))
   }
 }
@@ -2638,7 +2639,9 @@ fn container_to_html(
       |> close_tag(tag)
     }
 
-    RawBlock(content) -> GeneratedHtml(..html, html: html.html <> content)
+    RawBlock(format: "html", content:) ->
+      GeneratedHtml(..html, html: html.html <> content)
+    RawBlock(..) -> html
 
     BulletList(layout:, style: _, items:) -> {
       html

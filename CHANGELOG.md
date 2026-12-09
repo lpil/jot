@@ -1,5 +1,9 @@
 # Changelog
 
+## v13.0.0 - 2026-12-09
+
+- Added support for non-HTML raw blocks.
+
 ## v12.1.2 - 2026-09-29
 
 - Fixed a bug where unterminated code blocks would cause the parser to diverge.
