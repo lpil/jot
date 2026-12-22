@@ -169,6 +169,12 @@ starts first:
 <p><strong>[closed](hello</strong>)</p>
 ```
 
+```
+*[closed](hello\*)
+.
+<p>*<a href="hello*">closed</a></p>
+```
+
 Attributes on reference definitions get transferred to
 the link:
 
