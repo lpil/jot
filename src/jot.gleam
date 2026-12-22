@@ -212,7 +212,7 @@ pub fn parse(djot: String) -> Document {
         "{",
         ":",
       ]),
-      link_destination: splitter.new([")", "]", "\n"]),
+      link_destination: splitter.new(["\\\\", "\\*", ")", "]", "\n"]),
       math_end: splitter.new(["`"]),
     )
   let refs = Refs(dict.new(), dict.new(), dict.new(), dict.new())
@@ -1764,6 +1764,11 @@ fn take_emphasis_chars(
     // Inline code overrides emphasis
     "`" <> _ -> None
 
+    "\\\\" <> rest if close == "*" ->
+      take_emphasis_chars(rest, close, acc <> "\\\\")
+    "\\*" <> rest if close == "*" ->
+      take_emphasis_chars(rest, close, acc <> "\\*")
+
     // The close is not a close if it is preceeded by whitespace
     "\t" as ws <> in | "\n" as ws <> in | " " as ws <> in ->
       case string.pop_grapheme(in) {
@@ -1966,6 +1971,31 @@ fn take_link_chars_destination(
   case splitter.split(splitters.link_destination, in) {
     #(a, ")", in) if is_url -> Some(#(inline_in, Url(acc <> a), in))
     #(a, "]", in) if !is_url -> Some(#(inline_in, Reference(acc <> a), in))
+
+    #(a, "\\\\", rest) ->
+      take_link_chars_destination(
+        rest,
+        is_url,
+        inline_in,
+        splitters,
+        acc <> a <> "\\\\",
+      )
+    #(a, "\\*", rest) if is_url ->
+      take_link_chars_destination(
+        rest,
+        is_url,
+        inline_in,
+        splitters,
+        acc <> a <> "*",
+      )
+    #(a, "\\*", rest) ->
+      take_link_chars_destination(
+        rest,
+        is_url,
+        inline_in,
+        splitters,
+        acc <> a <> "\\*",
+      )
 
     #(a, "\n", rest) if is_url ->
       take_link_chars_destination(rest, is_url, inline_in, splitters, acc <> a)
